@@ -1131,6 +1131,21 @@
             padding-bottom: calc(110px + env(safe-area-inset-bottom)) !important;
         }
     </style>
+
+<script>
+/* MeetEx: one-time storage reset (clears legacy BontFoR balance/records) */
+(function(){
+  try {
+    var FLAG = 'meetex_migrated_v1';
+    if (!localStorage.getItem(FLAG)) {
+      ['bontfor_balance','bontfor_tx_history','meetex_balance','meetex_tx_history','meetex_vip_subscriptions']
+        .forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+      localStorage.setItem(FLAG,'1');
+    }
+  } catch(e){}
+})();
+</script>
+
 </head>
 <body class="text-white min-h-screen flex flex-col overflow-x-hidden">
 
@@ -1955,7 +1970,7 @@
         </label>
         <div class="invite-link-box" id="invite-link-box" onclick="copyInviteLink()">
             <p class="text-xs font-mono text-purple-300 break-all select-all leading-relaxed" id="invite-link-text">
-                https://exurs7app.github.io/BontForR5641/
+                https://exurs7app.github.io/MeetExApp/
             </p>
             <div class="flex items-center gap-1.5 mt-2 text-[10px] text-gray-400">
                 <i class="fa-regular fa-copy"></i>
@@ -2129,46 +2144,56 @@ class="w-full py-3.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 
 </button>
 </section>
 
-<!-- ========== VIP - الاشتراكات ========== -->
+
 <section id="sec-vip" class="space-y-4 tab-content hidden">
-    <div class="glass-card rounded-3xl p-5 text-center relative overflow-hidden">
-        <div class="absolute inset-0 opacity-20" style="background:radial-gradient(circle at 50% 0%, #f5c518 0%, transparent 60%);"></div>
-        <div class="relative">
-            <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-3" style="background:linear-gradient(135deg,#f5c518,#ff9a3c);box-shadow:0 8px 24px rgba(245,197,24,0.35);">
-                <i class="fa-solid fa-crown text-2xl text-white"></i>
-            </div>
-            <h2 class="text-xl font-extrabold" style="background:linear-gradient(90deg,#f5c518,#ff9a3c);-webkit-background-clip:text;background-clip:text;color:transparent;">اشتراكات VIP</h2>
-            <p class="text-xs text-gray-400 mt-1">عائد يومي 14% لمدة 30 يوم</p>
-            <div class="grid grid-cols-3 gap-2 mt-4 text-[10px]">
-                <div class="bg-white/5 rounded-xl py-2">
-                    <div class="text-yellow-400 font-bold text-sm">14%</div>
-                    <div class="text-gray-400">عائد يومي</div>
-                </div>
-                <div class="bg-white/5 rounded-xl py-2">
-                    <div class="text-yellow-400 font-bold text-sm">30</div>
-                    <div class="text-gray-400">يوم</div>
-                </div>
-                <div class="bg-white/5 rounded-xl py-2">
-                    <div class="text-yellow-400 font-bold text-sm">420%</div>
-                    <div class="text-gray-400">إجمالي</div>
-                </div>
-            </div>
-        </div>
+  <div class="relative overflow-hidden rounded-3xl p-5"
+       style="background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(99,102,241,0.12) 60%, rgba(0,0,0,0));
+              border: 1px solid rgba(245,158,11,0.35);">
+    <div class="absolute -top-10 -left-10 w-40 h-40 bg-amber-400/20 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-10 -right-8 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl"></div>
+    <div class="relative flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg">
+        <i class="fa-solid fa-crown text-white text-xl"></i>
+      </div>
+      <div class="flex-1">
+        <h2 class="text-lg font-bold text-white">اشتراكات VIP</h2>
+        <p class="text-[11px] text-gray-300 mt-0.5">عائد يومي ثابت 14% لمدة 30 يوم</p>
+      </div>
     </div>
-
-    <div id="vip-plans-list" class="space-y-3"></div>
-
-    <div class="glass-card rounded-2xl p-4 text-[11px] text-gray-400 leading-relaxed flex gap-2">
-        <i class="fa-solid fa-circle-info text-yellow-400 mt-0.5"></i>
-        <span>سيتم خصم قيمة الاشتراك من رصيدك المتاح فور التفعيل. يبدأ احتساب العائد اليومي 14% من اليوم التالي ولمدة 30 يوماً.</span>
+    <div class="relative grid grid-cols-3 gap-2 mt-4">
+      <div class="bg-white/5 border border-white/10 rounded-xl p-2 text-center">
+        <p class="text-[9px] text-gray-400">المدة</p>
+        <p class="text-xs font-bold text-white mt-0.5">30 يوم</p>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-xl p-2 text-center">
+        <p class="text-[9px] text-gray-400">العائد اليومي</p>
+        <p class="text-xs font-bold text-amber-400 mt-0.5">14%</p>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-xl p-2 text-center">
+        <p class="text-[9px] text-gray-400">العائد الكلي</p>
+        <p class="text-xs font-bold text-green-400 mt-0.5">420%</p>
+      </div>
     </div>
+  </div>
+
+  <div id="vip-plans-list" class="space-y-3"></div>
+
+  <div class="glass-card rounded-2xl p-4">
+    <div class="flex items-center justify-between mb-2">
+      <h3 class="text-sm font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-list-check text-indigo-400"></i> اشتراكاتي النشطة
+      </h3>
+      <span id="vip-active-count" class="text-[10px] text-gray-400">0</span>
+    </div>
+    <div id="vip-active-list" class="space-y-2">
+      <p class="text-center text-xs text-gray-500 py-4">لا توجد اشتراكات بعد</p>
+    </div>
+  </div>
 </section>
 
 </main>
 
-
-
-<!-- شريط التنقل السفلي (5 أقسام مع VIP) -->
+<!-- شريط التنقل السفلي (4 أقسام - تم حذف خانة الدعوة) -->
 <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto glass border-t border-white/10 rounded-t-3xl grid grid-cols-5 px-1.5 py-2 z-40 shadow-xl backdrop-blur-xl">
     <button onclick="switchTab('home', this)" data-tab="home"
     class="nav-btn flex flex-col items-center justify-center py-2 text-blue-400 transition">
@@ -2180,15 +2205,16 @@ class="nav-btn flex flex-col items-center justify-center py-2 text-gray-400 hove
 <i class="fa-solid fa-arrow-rotate-left text-base mb-1"></i>
 <span class="text-[9px] font-medium">تزامن</span>
 </button>
-<button onclick="switchTab('vip', this)" data-tab="vip"
-class="nav-btn flex flex-col items-center justify-center py-2 text-gray-400 hover:text-white transition">
-<i class="fa-solid fa-crown text-base mb-1" style="color:#f5c518;"></i>
-<span class="text-[9px] font-bold" style="background:linear-gradient(90deg,#f5c518,#ff9a3c);-webkit-background-clip:text;background-clip:text;color:transparent;">VIP</span>
-</button>
 <button onclick="switchTab('tasks', this)" data-tab="tasks"
 class="nav-btn flex flex-col items-center justify-center py-2 text-gray-400 hover:text-white transition">
 <i class="fa-solid fa-list-check text-base mb-1"></i>
 <span class="text-[9px] font-medium">مهام</span>
+</button>
+<button onclick="switchTab('vip', this)" data-tab="vip"
+class="nav-btn flex flex-col items-center justify-center py-2 text-gray-400 hover:text-white transition relative">
+<i class="fa-solid fa-crown text-base mb-1"></i>
+<span class="text-[9px] font-medium">VIP</span>
+<span class="absolute top-1 right-3 w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
 </button>
 <button onclick="switchTab('account', this)" data-tab="account"
 class="nav-btn flex flex-col items-center justify-center py-2 text-gray-400 hover:text-white transition">
@@ -3139,7 +3165,7 @@ class="w-full py-3.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blu
     }
 
     function updateInviteLinkDisplay(uid) {
-        const link = 'https://exurs7app.github.io/BontForR5641/';
+        const link = 'https://exurs7app.github.io/MeetExApp/';
         const inviteLinkText = document.getElementById('invite-link-text');
         if (inviteLinkText) {
             inviteLinkText.textContent = link;
@@ -3697,7 +3723,7 @@ class="w-full py-3.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blu
     // ============================================================
 
     function getInviteLink() {
-        return 'https://exurs7app.github.io/BontForR5641/';
+        return 'https://exurs7app.github.io/MeetExApp/';
     }
 
     function copyInviteLink() {
@@ -4427,7 +4453,6 @@ class="w-full py-3.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blu
         }
 
         if (tabId === 'account') setTimeout(updateAllPWAUI, 300);
-        if (tabId === 'vip') renderVipPlans();
         if (tabId === 'invite') {
             const session = getCurrentSession();
             if (session) {
@@ -4438,85 +4463,6 @@ class="w-full py-3.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blu
             }
         }
     }
-
-    // ==================== نظام اشتراكات VIP ====================
-    const VIP_PLANS = [
-        { id: 1, name: 'VIP 1', amount: 50,  color: '#9ca3af', icon: 'fa-medal' },
-        { id: 2, name: 'VIP 2', amount: 150, color: '#60a5fa', icon: 'fa-award' },
-        { id: 3, name: 'VIP 3', amount: 250, color: '#a78bfa', icon: 'fa-star' },
-        { id: 4, name: 'VIP 4', amount: 400, color: '#f472b6', icon: 'fa-gem' },
-        { id: 5, name: 'VIP 5', amount: 500, color: '#f5c518', icon: 'fa-crown' },
-    ];
-    const VIP_DAILY_RATE = 0.14;
-    const VIP_DAYS = 30;
-
-    function renderVipPlans() {
-        const list = document.getElementById('vip-plans-list');
-        if (!list) return;
-        list.innerHTML = VIP_PLANS.map(p => {
-            const daily = (p.amount * VIP_DAILY_RATE).toFixed(2);
-            const total = (p.amount * VIP_DAILY_RATE * VIP_DAYS).toFixed(2);
-            return `
-            <div class="glass-card rounded-2xl p-4 relative overflow-hidden" style="border:1px solid ${p.color}33;">
-                <div class="absolute -left-8 -top-8 w-24 h-24 rounded-full opacity-20" style="background:${p.color};filter:blur(20px);"></div>
-                <div class="flex items-center justify-between gap-3 relative">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background:${p.color}22;border:1px solid ${p.color}66;">
-                            <i class="fa-solid ${p.icon} text-lg" style="color:${p.color};"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-bold text-white">${p.name}</h3>
-                            <p class="text-[10px] text-gray-400">اشتراك 30 يوم</p>
-                        </div>
-                    </div>
-                    <div class="text-left">
-                        <div class="text-base font-extrabold" style="color:${p.color};">$${p.amount}</div>
-                        <div class="text-[9px] text-gray-400">رأس المال</div>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-2 mt-3 relative">
-                    <div class="bg-white/5 rounded-xl px-3 py-2">
-                        <div class="text-[9px] text-gray-400">العائد اليومي 14%</div>
-                        <div class="text-xs font-bold text-green-400">+${daily} USDT</div>
-                    </div>
-                    <div class="bg-white/5 rounded-xl px-3 py-2">
-                        <div class="text-[9px] text-gray-400">الإجمالي خلال 30 يوم</div>
-                        <div class="text-xs font-bold text-yellow-400">+${total} USDT</div>
-                    </div>
-                </div>
-                <button onclick="subscribeVip(${p.id})" class="w-full mt-3 py-2.5 rounded-xl text-sm font-bold text-white transition active:scale-95" style="background:linear-gradient(90deg,${p.color},${p.color}cc);box-shadow:0 6px 16px ${p.color}40;">
-                    <i class="fa-solid fa-bolt mr-1"></i> اشتراك الآن
-                </button>
-            </div>`;
-        }).join('');
-    }
-
-    function subscribeVip(planId) {
-        const plan = VIP_PLANS.find(p => p.id === planId);
-        if (!plan) return;
-        const balance = (typeof window.getBalance === 'function') ? window.getBalance() : 0;
-        if (balance < plan.amount) {
-            showToast('❌ لا يوجد رصيد كافي للاشتراك في ' + plan.name + ' — تحتاج $' + plan.amount, 'error', 4000);
-            return;
-        }
-        if (typeof window.subtractFromBalance === 'function') {
-            window.subtractFromBalance(plan.amount);
-            if (typeof window.refreshBalanceUI === 'function') window.refreshBalanceUI();
-        }
-        try {
-            if (typeof saveTransaction === 'function') {
-                saveTransaction({
-                    type: 'vip_subscription',
-                    amount: plan.amount,
-                    plan: plan.name,
-                    status: 'success',
-                    note: 'اشتراك ' + plan.name + ' لمدة 30 يوم بعائد يومي 14%'
-                });
-            }
-        } catch(e) { console.warn(e); }
-        showToast('✅ تم تفعيل اشتراك ' + plan.name + ' بنجاح! العائد اليومي +' + (plan.amount * VIP_DAILY_RATE).toFixed(2) + ' USDT', 'success', 4500);
-    }
-    window.subscribeVip = subscribeVip;
 
     function openModal(type) {
         document.getElementById(`modal-${type}`).classList.remove('hidden');
@@ -5327,42 +5273,157 @@ document.addEventListener('DOMContentLoaded',function(){var m=document.getElemen
 </script>
 
 <script>
-/* MeetEx - فرض تصفير الرصيد والسجلات */
+/* ==================== MeetEx VIP Subscriptions ==================== */
 (function(){
-  try {
-    localStorage.setItem('meetex_balance','0');
-    localStorage.setItem('meetex_tx_history','[]');
-    localStorage.setItem('meetex_stats_v1', JSON.stringify({trades:0, successRate:0, pnlHistory:[]}));
-    // تصفير الرصيد داخل بيانات المستخدم المسجل
-    try {
-      const u = JSON.parse(localStorage.getItem('meetex_users')||'[]');
-      if (Array.isArray(u)) {
-        u.forEach(x => { x.balance = 0; });
-        localStorage.setItem('meetex_users', JSON.stringify(u));
-      }
-    } catch(e){}
-    try {
-      const u2 = JSON.parse(localStorage.getItem('meetex_users_db')||'[]');
-      if (Array.isArray(u2)) {
-        u2.forEach(x => { x.balance = 0; });
-        localStorage.setItem('meetex_users_db', JSON.stringify(u2));
-      }
-    } catch(e){}
-  } catch(e){}
-  function apply(){
-    try { if (typeof window.setBalance==='function') window.setBalance(0); } catch(e){}
-    try { if (typeof window.refreshBalanceUI==='function') window.refreshBalanceUI(); } catch(e){}
-    try { if (typeof window.refreshStatsUI==='function') window.refreshStatsUI(); } catch(e){}
-    document.querySelectorAll('#main-balance').forEach(el=>el.textContent='0.00');
-    document.querySelectorAll('#withdraw-available-balance, #sync-modal-balance').forEach(el=>el.textContent='0.00 USDT');
+  const VIP_KEY = 'meetex_vip_subscriptions';
+  const PLANS = [
+    { id:'vip1', name:'VIP 1 — البرونزية', price:50,  color:'from-amber-700 to-amber-500',  icon:'fa-medal' },
+    { id:'vip2', name:'VIP 2 — الفضية',   price:100, color:'from-slate-400 to-slate-200',  icon:'fa-award' },
+    { id:'vip3', name:'VIP 3 — الذهبية',  price:200, color:'from-yellow-500 to-amber-300', icon:'fa-trophy' },
+    { id:'vip4', name:'VIP 4 — الماسية',  price:350, color:'from-cyan-400 to-blue-500',    icon:'fa-gem' },
+    { id:'vip5', name:'VIP 5 — الملكية',  price:500, color:'from-fuchsia-500 to-indigo-600', icon:'fa-crown' }
+  ];
+  const DAILY = 0.14;
+  const DAYS  = 30;
+
+  function getSubs(){
+    try { return JSON.parse(localStorage.getItem(VIP_KEY)||'[]'); } catch(e){ return []; }
   }
-  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', apply);
-  else apply();
-  setTimeout(apply, 300);
-  setTimeout(apply, 1000);
-  console.log('✅ [MeetEx] تم تصفير الرصيد والسجلات.');
+  function setSubs(list){
+    try { localStorage.setItem(VIP_KEY, JSON.stringify(list)); } catch(e){}
+  }
+
+  function fmt(n){ return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+  function renderPlans(){
+    const wrap = document.getElementById('vip-plans-list');
+    if (!wrap) return;
+    wrap.innerHTML = PLANS.map(p => {
+      const daily = p.price * DAILY;
+      const total = daily * DAYS;
+      return `
+      <div class="relative overflow-hidden rounded-2xl p-4 border border-white/10"
+           style="background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${p.color} flex items-center justify-center shadow">
+            <i class="fa-solid ${p.icon} text-white"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="text-sm font-bold text-white truncate">${p.name}</h4>
+            <p class="text-[10px] text-gray-400 mt-0.5">سعر الاشتراك: <span class="text-white font-bold">$${p.price}</span></p>
+          </div>
+          <div class="text-left">
+            <p class="text-[9px] text-gray-400">يومياً</p>
+            <p class="text-sm font-bold text-amber-400">$${fmt(daily)}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-3">
+          <div class="bg-white/5 rounded-lg p-1.5 text-center">
+            <p class="text-[8.5px] text-gray-400">المدة</p>
+            <p class="text-[11px] font-bold text-white">${DAYS} يوم</p>
+          </div>
+          <div class="bg-white/5 rounded-lg p-1.5 text-center">
+            <p class="text-[8.5px] text-gray-400">عائد يومي</p>
+            <p class="text-[11px] font-bold text-amber-400">14%</p>
+          </div>
+          <div class="bg-white/5 rounded-lg p-1.5 text-center">
+            <p class="text-[8.5px] text-gray-400">إجمالي العائد</p>
+            <p class="text-[11px] font-bold text-green-400">$${fmt(total)}</p>
+          </div>
+        </div>
+        <button onclick="subscribeVip('${p.id}')"
+          class="mt-3 w-full py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r ${p.color} shadow-lg active:scale-[.98] transition">
+          <i class="fa-solid fa-bolt mr-1"></i> اشتراك الآن
+        </button>
+      </div>`;
+    }).join('');
+  }
+
+  function renderActive(){
+    const list = getSubs();
+    const cnt = document.getElementById('vip-active-count');
+    const wrap = document.getElementById('vip-active-list');
+    if (cnt) cnt.textContent = list.length;
+    if (!wrap) return;
+    if (!list.length) {
+      wrap.innerHTML = '<p class="text-center text-xs text-gray-500 py-4">لا توجد اشتراكات بعد</p>';
+      return;
+    }
+    const now = Date.now();
+    wrap.innerHTML = list.map(s => {
+      const elapsedMs = now - s.startedAt;
+      const dayMs = 24*60*60*1000;
+      const daysPassed = Math.min(DAYS, Math.floor(elapsedMs / dayMs));
+      const earned = daysPassed * s.price * DAILY;
+      const pct = Math.min(100, Math.round((daysPassed/DAYS)*100));
+      return `
+      <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold text-white">${s.name}</span>
+          <span class="text-[10px] text-amber-400 font-bold">$${fmt(s.price)}</span>
+        </div>
+        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-amber-400 to-orange-500" style="width:${pct}%"></div>
+        </div>
+        <div class="flex justify-between mt-1.5 text-[10px] text-gray-400">
+          <span>اليوم ${daysPassed}/${DAYS}</span>
+          <span>الأرباح: <span class="text-green-400 font-bold">$${fmt(earned)}</span></span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  window.subscribeVip = function(planId){
+    const plan = PLANS.find(p => p.id === planId);
+    if (!plan) return;
+    const bal = (typeof window.getBalance === 'function') ? window.getBalance() : 0;
+    if (bal < plan.price) {
+      if (typeof showToast === 'function') {
+        showToast('لا يوجد رصيد كافي للاشتراك في ' + plan.name, 'error', 3500);
+      } else {
+        alert('لا يوجد رصيد كافي');
+      }
+      return;
+    }
+    if (typeof window.subtractFromBalance === 'function') {
+      window.subtractFromBalance(plan.price);
+    }
+    const list = getSubs();
+    list.unshift({
+      id: Date.now()+'-'+Math.random().toString(36).slice(2,7),
+      planId: plan.id,
+      name: plan.name,
+      price: plan.price,
+      dailyRate: DAILY,
+      days: DAYS,
+      startedAt: Date.now()
+    });
+    setSubs(list);
+    if (typeof window.saveTransaction === 'function') {
+      window.saveTransaction({ type:'withdraw', amount: plan.price, network:'VIP', address: plan.name, status:'success', note:'اشتراك VIP' });
+    }
+    if (typeof showToast === 'function') {
+      showToast('🎉 تم تفعيل اشتراك ' + plan.name + ' بنجاح', 'success', 3500);
+    }
+    renderActive();
+  };
+
+  // Render on tab switch
+  const _origSwitch = window.switchTab;
+  if (typeof _origSwitch === 'function') {
+    window.switchTab = function(tabId, btn){
+      _origSwitch(tabId, btn);
+      if (tabId === 'vip') { renderPlans(); renderActive(); }
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    renderPlans();
+    renderActive();
+  });
 })();
 </script>
+
 </body>
 
 </html>
